@@ -45,7 +45,55 @@
       max-height: 100vh;
       display: flex;
       flex-direction: column;
-      gap: 13px;
+      gap: 11px;
+      transition: width 0.2s ease, padding 0.2s ease;
+    }
+
+    .sidebar.collapsed {
+      width: 0;
+      padding: 0;
+      border-right: none;
+      overflow: hidden;
+    }
+
+    details.acc-section {
+      border-top: 1px solid var(--ui-border);
+      padding-top: 9px;
+    }
+
+    details.acc-section > summary {
+      list-style: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ui-text);
+      padding: 3px 0;
+      user-select: none;
+    }
+
+    details.acc-section > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.acc-section > summary::after {
+      content: "▸";
+      font-size: 12px;
+      color: var(--ui-muted);
+      transition: transform 0.15s;
+    }
+
+    details.acc-section[open] > summary::after {
+      transform: rotate(90deg);
+    }
+
+    .acc-body {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      padding-top: 8px;
     }
 
     .header h1 {
@@ -257,7 +305,7 @@
     /* Individual Spine */
     .spine-slot {
       position: relative;
-      width: 40mm;
+      width: var(--spine-w, 40mm);
       height: var(--spine-h, 311mm);
       flex-shrink: 0;
     }
@@ -273,7 +321,7 @@
     .cm-br { bottom: -3mm; right: -3mm; width: 3mm; height: 3mm; border-left: 0.25mm solid #555; border-top: 0.25mm solid #555; }
 
     .spine {
-      width: 40mm;
+      width: var(--spine-w, 40mm);
       height: var(--spine-h, 311mm);
       display: flex;
       flex-direction: column;
@@ -734,267 +782,279 @@
       預設為 <b>4 孔活頁資料夾（31.1 cm）＋ B4 直式（每頁 5 條）</b>，亦可一鍵切換 <b>3 孔資料夾（30.5 cm）</b>；空白書背可直接點選打字或留白供手寫（列印時自動隱藏灰色提示字），縮放請選「<b>實際大小 / 100%</b>」。
     </div>
 
-    <div class="section">
-      <div class="section-title">活頁資料夾規格（預設 4 孔）</div>
-      <div class="btn-row" style="gap:6px;">
-        <button type="button" id="binder4Btn" class="primary" style="flex:1;padding:8px 6px;font-size:12px;">4 孔資料夾 (31.1cm)</button>
-        <button type="button" id="binder3Btn" style="flex:1;padding:8px 6px;font-size:12px;">3 孔資料夾 (30.5cm)</button>
+    <details class="acc-section" open>
+      <summary>活頁規格與紙張尺寸（預設 4 孔）</summary>
+      <div class="acc-body">
+        <div class="btn-row" style="gap:6px;">
+          <button type="button" id="binder4Btn" class="primary" style="flex:1;padding:8px 6px;font-size:12px;">4 孔資料夾 (31.1cm)</button>
+          <button type="button" id="binder3Btn" style="flex:1;padding:8px 6px;font-size:12px;">3 孔資料夾 (30.5cm)</button>
+        </div>
+        <div class="section-title" style="margin-top:2px;">列印紙張快速切換</div>
+        <div class="btn-row" style="gap:6px;">
+          <button type="button" id="quickA4Btn" style="padding:8px 6px;font-size:12px;">A4 極限 (29.0cm)</button>
+          <button type="button" id="quickB4Btn" class="primary" style="padding:8px 6px;font-size:12px;">B4 完整 (31.1cm)</button>
+          <button type="button" id="quickA3Btn" style="padding:8px 6px;font-size:12px;">A3 完整 (31.1cm)</button>
+        </div>
+        <div class="row">
+          <label>
+            資料分類模式
+            <select id="presetMode">
+              <option value="blank5" selected>空白自訂 5 冊（紅黃藍綠灰・預設）</option>
+              <option value="numbered5">編號空白 5 冊（01–05・自由打字）</option>
+              <option value="blank10">空白自訂 10 冊（B4 兩頁・自由打字）</option>
+            </select>
+          </label>
+          <label>
+            列印紙張
+            <select id="paperSize">
+              <option value="A4 portrait">A4 直式極限 (每頁 4 條)</option>
+              <option value="B4 portrait" selected>B4 直式完整 (每頁 5 條)</option>
+              <option value="A3 portrait">A3 直式完整 (每頁 5 條)</option>
+            </select>
+          </label>
+        </div>
       </div>
-      <div class="section-title" style="margin-top:4px;">列印紙張快速切換</div>
-      <div class="btn-row" style="gap:6px;">
-        <button type="button" id="quickA4Btn" style="padding:8px 6px;font-size:12px;">A4 極限 (29.0cm)</button>
-        <button type="button" id="quickB4Btn" class="primary" style="padding:8px 6px;font-size:12px;">B4 完整 (31.1cm)</button>
-        <button type="button" id="quickA3Btn" style="padding:8px 6px;font-size:12px;">A3 完整 (31.1cm)</button>
-      </div>
-    </div>
+    </details>
 
-    <div class="section">
-      <div class="section-title">分類模式與尺寸</div>
-      <div class="row">
-        <label>
-          資料分類模式
-          <select id="presetMode">
-            <option value="blank5" selected>空白自訂 5 冊（紅黃藍綠灰・預設）</option>
-            <option value="numbered5">編號空白 5 冊（01–05・自由打字）</option>
-            <option value="blank10">空白自訂 10 冊（B4 兩頁・自由打字）</option>
-          </select>
-        </label>
-        <label>
-          列印紙張
-          <select id="paperSize">
-            <option value="A4 portrait">A4 直式極限 (每頁 4 條)</option>
-            <option value="B4 portrait" selected>B4 直式完整 (每頁 5 條)</option>
-            <option value="A3 portrait">A3 直式完整 (每頁 5 條)</option>
-          </select>
-        </label>
-      </div>
-      <div class="row">
-        <label>
-          書背高度 (cm)
-          <input type="number" id="spineHeightCm" min="27.5" max="34.0" step="0.1" value="31.1" />
-        </label>
-        <label>
-          整體風格
-          <select id="globalTheme">
-            <option value="theme-band">分色色塊標頭</option>
-            <option value="theme-classic">經典簡約黑白</option>
-            <option value="theme-solid">滿版色塊白字</option>
-          </select>
-        </label>
-      </div>
-      <div class="row">
-        <label>
-          全體底部標籤（選填）
-          <input type="text" id="globalCode" value="" placeholder="留白即不顯示" />
-        </label>
-        <label>
-          全體文字方向
-          <select id="globalOrientation">
-            <option value="vertical">直書 (由上到下)</option>
-            <option value="horizontal">橫書 (由左到右)</option>
-          </select>
-        </label>
-      </div>
-      <div class="section-title" style="margin-top:4px;">自訂圖片 / LOGO（可多張上傳、本機暫存、直接拖曳移動）</div>
-      <div class="img-upload-box">
-        <input type="file" id="customImgInput" accept="image/*" multiple />
-        <div class="img-status">
-          <span id="imgStatusText">可選取 1 張或多張圖片（上傳後可直接拖曳移動）</span>
-          <button type="button" id="clearCustomImgBtn" style="padding:3px 8px;font-size:11.5px;display:none;">全部清除</button>
-        </div>
-        <div class="img-list" id="imgList"></div>
-      </div>
-      <div id="imgControlsWrap" style="display:none;flex-direction:column;gap:9px;">
+    <details class="acc-section">
+      <summary>書背寬度・高度・版面細節</summary>
+      <div class="acc-body">
         <div class="row">
           <label>
-            圖片位置（或直接拖曳）
-            <select id="imgPosition">
-              <option value="top-above" selected>上方（編號上方）</option>
-              <option value="top-below">上方（編號下方）</option>
-              <option value="center-above">中間（標題上方）</option>
-              <option value="center-below">中間（標題下方）</option>
-              <option value="bottom">下方（底部標籤上方）</option>
-              <option value="free">自由拖曳定位</option>
-              <option value="none">暫時隱藏</option>
+            書背寬度 (cm)
+            <input type="number" id="spineWidthCm" min="2.0" max="8.0" step="0.1" value="4.0" />
+          </label>
+          <label>
+            書背高度 (cm)
+            <input type="number" id="spineHeightCm" min="27.5" max="34.0" step="0.1" value="31.1" />
+          </label>
+        </div>
+        <div class="row">
+          <label>
+            整體風格
+            <select id="globalTheme">
+              <option value="theme-band">分色色塊標頭</option>
+              <option value="theme-classic">經典簡約黑白</option>
+              <option value="theme-solid">滿版色塊白字</option>
             </select>
           </label>
           <label>
-            套用範圍
-            <select id="imgScope">
-              <option value="all" selected>全部書背</option>
-              <option value="single">僅目前選中書背</option>
+            全體文字方向
+            <select id="globalOrientation">
+              <option value="vertical">直書 (由上到下)</option>
+              <option value="horizontal">橫書 (由左到右)</option>
             </select>
           </label>
         </div>
         <div class="row">
           <label>
-            圖片形狀
-            <select id="imgShape">
-              <option value="circle" selected>圓形</option>
-              <option value="rounded">圓角方形</option>
-              <option value="square">正方直角</option>
-              <option value="pill">橢圓 / 膠囊形</option>
-              <option value="original">原圖比例（不裁切）</option>
-            </select>
+            全體底部標籤（選填）
+            <input type="text" id="globalCode" value="" placeholder="留白即不顯示" />
           </label>
           <label>
-            外框 / 底襯
-            <select id="imgFrame">
-              <option value="white" selected>白色底襯</option>
-              <option value="border">細白邊框</option>
-              <option value="none">透明無底襯</option>
-            </select>
+            上方編號字級 (pt)
+            <input type="number" id="tagSize" min="14" max="36" value="28" />
           </label>
         </div>
         <div class="row">
           <label>
-            外框大小 (mm)
-            <input type="number" id="imgSize" min="6" max="38" value="24" />
+            上方色塊高度 (mm)
+            <input type="number" id="topBarHeight" min="8" max="60" value="22" />
           </label>
           <label>
-            圖片填滿方式
-            <select id="imgFit">
-              <option value="contain" selected>完整顯示（不裁切）</option>
-              <option value="cover">填滿形狀（裁切）</option>
-            </select>
+            底部色塊高度 (mm)
+            <input type="number" id="bottomBarHeight" min="4" max="60" value="12" />
           </label>
         </div>
         <div class="row">
-          <label>
-            圖片縮放：<span id="imgScaleLabel" style="font-weight:700;color:var(--ui-accent);">100%</span>
-            <input type="range" id="imgScale" min="40" max="250" step="5" value="100" style="padding:0;" />
+          <label class="checkbox-row">
+            <input type="checkbox" id="showTopBar" checked />
+            顯示上方色塊
           </label>
-          <div style="display:flex;align-items:flex-end;">
-            <button type="button" id="resetImgOffsetBtn" style="width:100%;padding:7px 8px;font-size:12px;">重設位置與縮放</button>
+          <label class="checkbox-row">
+            <input type="checkbox" id="showBottomBar" checked />
+            顯示底部色塊
+          </label>
+        </div>
+        <div class="row">
+          <label class="checkbox-row">
+            <input type="checkbox" id="showCropMarks" checked />
+            顯示裁切線
+          </label>
+          <label class="checkbox-row">
+            <input type="checkbox" id="showFingerHole" />
+            顯示底部圓孔線
+          </label>
+        </div>
+      </div>
+    </details>
+
+    <details class="acc-section" open>
+      <summary>自訂圖片 / LOGO（多張・可拖曳）</summary>
+      <div class="acc-body">
+        <div class="img-upload-box">
+          <input type="file" id="customImgInput" accept="image/*" multiple />
+          <div class="img-status">
+            <span id="imgStatusText">可選取 1 張或多張圖片（上傳後可直接拖曳移動）</span>
+            <button type="button" id="clearCustomImgBtn" style="padding:3px 8px;font-size:11.5px;display:none;">全部清除</button>
+          </div>
+          <div class="img-list" id="imgList"></div>
+        </div>
+        <div id="imgControlsWrap" style="display:none;flex-direction:column;gap:9px;">
+          <div class="row">
+            <label>
+              圖片位置（或直接拖曳）
+              <select id="imgPosition">
+                <option value="top-above" selected>上方（編號上方）</option>
+                <option value="top-below">上方（編號下方）</option>
+                <option value="center-above">中間（標題上方）</option>
+                <option value="center-below">中間（標題下方）</option>
+                <option value="bottom">下方（底部標籤上方）</option>
+                <option value="free">自由拖曳定位</option>
+                <option value="none">暫時隱藏</option>
+              </select>
+            </label>
+            <label>
+              套用範圍
+              <select id="imgScope">
+                <option value="all" selected>全部書背</option>
+                <option value="single">僅目前選中書背</option>
+              </select>
+            </label>
+          </div>
+          <div class="row">
+            <label>
+              圖片形狀
+              <select id="imgShape">
+                <option value="circle" selected>圓形</option>
+                <option value="rounded">圓角方形</option>
+                <option value="square">正方直角</option>
+                <option value="pill">橢圓 / 膠囊形</option>
+                <option value="original">原圖比例（不裁切）</option>
+              </select>
+            </label>
+            <label>
+              外框 / 底襯
+              <select id="imgFrame">
+                <option value="white" selected>白色底襯</option>
+                <option value="border">細白邊框</option>
+                <option value="none">透明無底襯</option>
+              </select>
+            </label>
+          </div>
+          <div class="row">
+            <label>
+              外框大小 (mm)
+              <input type="number" id="imgSize" min="6" max="38" value="24" />
+            </label>
+            <label>
+              圖片填滿方式
+              <select id="imgFit">
+                <option value="contain" selected>完整顯示（不裁切）</option>
+                <option value="cover">填滿形狀（裁切）</option>
+              </select>
+            </label>
+          </div>
+          <div class="row">
+            <label>
+              圖片縮放：<span id="imgScaleLabel" style="font-weight:700;color:var(--ui-accent);">100%</span>
+              <input type="range" id="imgScale" min="40" max="250" step="5" value="100" style="padding:0;" />
+            </label>
+            <div style="display:flex;align-items:flex-end;">
+              <button type="button" id="resetImgOffsetBtn" style="width:100%;padding:7px 8px;font-size:12px;">重設位置與縮放</button>
+            </div>
+          </div>
+          <div class="row">
+            <label>
+              <span id="imgXLabel">左右微調 (mm)</span>
+              <input type="number" id="imgOffsetX" min="-20" max="45" step="0.5" value="0" />
+            </label>
+            <label>
+              <span id="imgYLabel">上下微調 (mm)</span>
+              <input type="number" id="imgOffsetY" min="-30" max="330" step="0.5" value="0" />
+            </label>
           </div>
         </div>
-        <div class="row">
+      </div>
+    </details>
+
+    <details class="acc-section" open>
+      <summary>選擇與編輯書背內容</summary>
+      <div class="acc-body">
+        <div class="section-title" id="tabsTitle">選擇要微調的書背（共 5 冊）</div>
+        <div class="slot-tabs" id="slotTabs"></div>
+        <div class="btn-row" style="gap:6px;">
+          <button type="button" id="addBlankBtn" style="flex:1;padding:7px 8px;font-size:12px;">＋ 新增空白書背</button>
+          <button type="button" id="clearTextBtn" style="padding:7px 8px;font-size:12px;">清空文字</button>
+          <button type="button" id="deleteSpineBtn" class="danger" style="padding:7px 8px;font-size:12px;">刪除</button>
+        </div>
+
+        <div class="row" style="margin-top:4px;">
           <label>
-            <span id="imgXLabel">左右微調 (mm)</span>
-            <input type="number" id="imgOffsetX" min="-20" max="45" step="0.5" value="0" />
+            上方色塊文字 / 編號（可留白）
+            <input type="text" id="tagText" placeholder="留白即為純色塊" />
           </label>
           <label>
-            <span id="imgYLabel">上下微調 (mm)</span>
-            <input type="number" id="imgOffsetY" min="-30" max="330" step="0.5" value="0" />
+            色塊顏色（點此自由調色）
+            <div style="display:flex;gap:6px;align-items:center;">
+              <input type="color" id="accentColor" style="width:46px;flex-shrink:0;" />
+              <input type="text" id="accentHex" maxlength="7" placeholder="#2b5b84" style="font-family:monospace;" />
+            </div>
           </label>
         </div>
-      </div>
-      <div class="row">
-        <label>
-          上方編號字級 (pt)
-          <input type="number" id="tagSize" min="14" max="36" value="28" />
-        </label>
-        <div></div>
-      </div>
-      <div class="row">
-        <label>
-          上方色塊高度 (mm)
-          <input type="number" id="topBarHeight" min="8" max="60" value="22" />
-        </label>
-        <label>
-          底部色塊高度 (mm)
-          <input type="number" id="bottomBarHeight" min="4" max="60" value="12" />
-        </label>
-      </div>
-      <div class="row">
-        <label class="checkbox-row">
-          <input type="checkbox" id="showTopBar" checked />
-          顯示上方色塊
-        </label>
-        <label class="checkbox-row">
-          <input type="checkbox" id="showBottomBar" checked />
-          顯示底部色塊
-        </label>
-      </div>
-      <div class="row">
-        <label class="checkbox-row">
-          <input type="checkbox" id="showCropMarks" checked />
-          顯示裁切線
-        </label>
-        <label class="checkbox-row">
-          <input type="checkbox" id="showFingerHole" />
-          顯示底部圓孔線
-        </label>
-      </div>
-    </div>
+        <div class="btn-row" id="quickColors" style="gap:5px;flex-wrap:wrap;">
+          <button type="button" data-color="#c0392b" style="flex:1;min-width:17%;background:#c0392b;color:#fff;border:none;padding:6px 0;font-size:12px;">紅</button>
+          <button type="button" data-color="#d9820b" style="flex:1;min-width:17%;background:#d9820b;color:#fff;border:none;padding:6px 0;font-size:12px;">黃</button>
+          <button type="button" data-color="#2b5b84" style="flex:1;min-width:17%;background:#2b5b84;color:#fff;border:none;padding:6px 0;font-size:12px;">藍</button>
+          <button type="button" data-color="#2e7d5b" style="flex:1;min-width:17%;background:#2e7d5b;color:#fff;border:none;padding:6px 0;font-size:12px;">綠</button>
+          <button type="button" data-color="#5a6570" style="flex:1;min-width:17%;background:#5a6570;color:#fff;border:none;padding:6px 0;font-size:12px;">灰</button>
+          <button type="button" data-color="#6b5b95" style="flex:1;min-width:17%;background:#6b5b95;color:#fff;border:none;padding:6px 0;font-size:12px;">紫</button>
+          <button type="button" data-color="#c06c3b" style="flex:1;min-width:17%;background:#c06c3b;color:#fff;border:none;padding:6px 0;font-size:12px;">橘</button>
+          <button type="button" data-color="#3f7a8c" style="flex:1;min-width:17%;background:#3f7a8c;color:#fff;border:none;padding:6px 0;font-size:12px;">青</button>
+          <button type="button" data-color="#b5525c" style="flex:1;min-width:17%;background:#b5525c;color:#fff;border:none;padding:6px 0;font-size:12px;">粉</button>
+          <button type="button" data-color="#1f2937" style="flex:1;min-width:17%;background:#1f2937;color:#fff;border:none;padding:6px 0;font-size:12px;">黑</button>
+        </div>
+        <div class="btn-row">
+          <button type="button" id="applyColorAllBtn" style="flex:1;padding:6px 8px;font-size:12px;">將此顏色套用到全部書背</button>
+        </div>
 
-    <div class="section">
-      <div class="section-title" id="tabsTitle">選擇要微調的書背（共 10 冊）</div>
-      <div class="slot-tabs" id="slotTabs"></div>
-      <div class="btn-row" style="gap:6px;">
-        <button type="button" id="addBlankBtn" style="flex:1;padding:7px 8px;font-size:12px;">＋ 新增空白書背</button>
-        <button type="button" id="clearTextBtn" style="padding:7px 8px;font-size:12px;">清空文字</button>
-        <button type="button" id="deleteSpineBtn" class="danger" style="padding:7px 8px;font-size:12px;">刪除</button>
-      </div>
-    </div>
-
-    <div class="section">
-      <div class="section-title">編輯目前選中的書背</div>
-      <div class="row">
         <label>
-          上方色塊文字 / 編號（可留白）
-          <input type="text" id="tagText" placeholder="留白即為純色塊" />
+          主標題（可用 Enter 換行）
+          <textarea id="titleText" rows="2"></textarea>
         </label>
+
         <label>
-          色塊顏色（點此自由調色）
+          中間文字顏色（點此自由調色）
           <div style="display:flex;gap:6px;align-items:center;">
-            <input type="color" id="accentColor" style="width:46px;flex-shrink:0;" />
-            <input type="text" id="accentHex" maxlength="7" placeholder="#2b5b84" style="font-family:monospace;" />
+            <input type="color" id="titleColor" style="width:46px;flex-shrink:0;" />
+            <input type="text" id="titleColorHex" maxlength="7" placeholder="#1e293b" style="font-family:monospace;" />
           </div>
         </label>
-      </div>
-      <div class="btn-row" id="quickColors" style="gap:5px;flex-wrap:wrap;">
-        <button type="button" data-color="#c0392b" style="flex:1;min-width:17%;background:#c0392b;color:#fff;border:none;padding:6px 0;font-size:12px;">紅</button>
-        <button type="button" data-color="#d9820b" style="flex:1;min-width:17%;background:#d9820b;color:#fff;border:none;padding:6px 0;font-size:12px;">黃</button>
-        <button type="button" data-color="#2b5b84" style="flex:1;min-width:17%;background:#2b5b84;color:#fff;border:none;padding:6px 0;font-size:12px;">藍</button>
-        <button type="button" data-color="#2e7d5b" style="flex:1;min-width:17%;background:#2e7d5b;color:#fff;border:none;padding:6px 0;font-size:12px;">綠</button>
-        <button type="button" data-color="#5a6570" style="flex:1;min-width:17%;background:#5a6570;color:#fff;border:none;padding:6px 0;font-size:12px;">灰</button>
-        <button type="button" data-color="#6b5b95" style="flex:1;min-width:17%;background:#6b5b95;color:#fff;border:none;padding:6px 0;font-size:12px;">紫</button>
-        <button type="button" data-color="#c06c3b" style="flex:1;min-width:17%;background:#c06c3b;color:#fff;border:none;padding:6px 0;font-size:12px;">橘</button>
-        <button type="button" data-color="#3f7a8c" style="flex:1;min-width:17%;background:#3f7a8c;color:#fff;border:none;padding:6px 0;font-size:12px;">青</button>
-        <button type="button" data-color="#b5525c" style="flex:1;min-width:17%;background:#b5525c;color:#fff;border:none;padding:6px 0;font-size:12px;">粉</button>
-        <button type="button" data-color="#1f2937" style="flex:1;min-width:17%;background:#1f2937;color:#fff;border:none;padding:6px 0;font-size:12px;">黑</button>
-      </div>
-      <div class="btn-row">
-        <button type="button" id="applyColorAllBtn" style="flex:1;padding:6px 8px;font-size:12px;">將此顏色套用到全部書背</button>
-      </div>
-
-      <label>
-        主標題（可用 Enter 換行）
-        <textarea id="titleText" rows="2"></textarea>
-      </label>
-
-      <label>
-        中間文字顏色（點此自由調色）
-        <div style="display:flex;gap:6px;align-items:center;">
-          <input type="color" id="titleColor" style="width:46px;flex-shrink:0;" />
-          <input type="text" id="titleColorHex" maxlength="7" placeholder="#1e293b" style="font-family:monospace;" />
+        <div class="btn-row" style="gap:5px;flex-wrap:wrap;">
+          <button type="button" class="title-quick-color" data-color="#1e293b" style="flex:1;background:#1e293b;color:#fff;border:none;padding:5px 0;font-size:12px;">深黑</button>
+          <button type="button" class="title-quick-color" data-color="#000000" style="flex:1;background:#000000;color:#fff;border:none;padding:5px 0;font-size:12px;">純黑</button>
+          <button type="button" id="matchAccentTextBtn" style="flex:1.4;padding:5px 4px;font-size:12px;">同色塊色</button>
+          <button type="button" class="title-quick-color" data-color="#ffffff" style="flex:1;background:#ffffff;color:#1e293b;border:1px solid #cbd5e1;padding:5px 0;font-size:12px;">白色</button>
+          <button type="button" id="applyTitleColorAllBtn" style="flex:1.4;padding:5px 4px;font-size:12px;">套用全部</button>
         </div>
-      </label>
-      <div class="btn-row" style="gap:5px;flex-wrap:wrap;">
-        <button type="button" class="title-quick-color" data-color="#1e293b" style="flex:1;background:#1e293b;color:#fff;border:none;padding:5px 0;font-size:12px;">深黑</button>
-        <button type="button" class="title-quick-color" data-color="#000000" style="flex:1;background:#000000;color:#fff;border:none;padding:5px 0;font-size:12px;">純黑</button>
-        <button type="button" id="matchAccentTextBtn" style="flex:1.4;padding:5px 4px;font-size:12px;">同色塊色</button>
-        <button type="button" class="title-quick-color" data-color="#ffffff" style="flex:1;background:#ffffff;color:#1e293b;border:1px solid #cbd5e1;padding:5px 0;font-size:12px;">白色</button>
-        <button type="button" id="applyTitleColorAllBtn" style="flex:1.4;padding:5px 4px;font-size:12px;">套用全部</button>
-      </div>
 
-      <div class="row">
+        <div class="row">
+          <label>
+            主標題字級 (pt)
+            <input type="number" id="titleSize" min="12" max="60" />
+          </label>
+          <label>
+            底部標籤
+            <input type="text" id="codeText" />
+          </label>
+        </div>
+
         <label>
-          主標題字級 (pt)
-          <input type="number" id="titleSize" min="12" max="60" />
-        </label>
-        <label>
-          底部標籤
-          <input type="text" id="codeText" />
+          統合細項 / 副標題
+          <textarea id="subText" rows="2" placeholder="例如：特推會(附件一)．前次評鑑(附件五)"></textarea>
         </label>
       </div>
-
-      <label>
-        統合細項 / 副標題
-        <textarea id="subText" rows="2" placeholder="例如：特推會(附件一)．前次評鑑(附件五)"></textarea>
-      </label>
-    </div>
+    </details>
 
     <div class="section">
       <div class="btn-row">
@@ -1010,6 +1070,8 @@
 
   <main class="preview-area">
     <div class="preview-toolbar">
+      <button type="button" id="toggleSidebarBtn" style="padding:4px 10px;font-size:12px;">◀ 收合編輯欄</button>
+      <span style="color:#9ca3af">|</span>
       <span>預覽縮放：</span>
       <input type="range" id="zoomSlider" min="35" max="100" value="58" />
       <span id="zoomLabel">58%</span>
@@ -1061,6 +1123,7 @@
     let activeImgId = null;
     let tagSize = 28;
     let binderType = "4hole"; // "4hole" = 31.1cm (預設), "3hole" = 30.5cm
+    let spineWidthCm = 4.0;
     let spineHeightCm = 31.1;
     let showCropMarks = true;
     let showTopBar = true;
@@ -1197,6 +1260,7 @@
         presetMode: el("presetMode").value,
         paperSize: el("paperSize").value,
         binderType,
+        spineWidthCm,
         spineHeightCm,
         globalTheme,
         globalOrientation,
@@ -1268,6 +1332,10 @@
         el("quickA4Btn").className = m === "A4" ? "primary" : "";
         el("quickB4Btn").className = m === "B4" ? "primary" : "";
         el("quickA3Btn").className = m === "A3" ? "primary" : "";
+      }
+      if (typeof data.spineWidthCm === "number") {
+        spineWidthCm = data.spineWidthCm;
+        el("spineWidthCm").value = spineWidthCm.toFixed(1);
       }
       if (typeof data.spineHeightCm === "number") {
         spineHeightCm = data.spineHeightCm;
@@ -1464,17 +1532,30 @@
       return `<div class="custom-img-wrap ${frameClass}${freeClass}${activeClass}" data-img-id="${im.id}" title="按住可直接拖曳移動位置" style="${wrapBoxStyle}border-radius:${br};${posStyle}"><img src="${im.src}" draggable="false" class="custom-img" style="width:100%;height:${isOriginal ? "auto" : "100%"};object-fit:${im.fit};border-radius:${br};${imgScaleStyle}" alt="自訂圖片" /></div>`;
     }
 
+    function calcPerPage() {
+      const pv = el("paperSize").value;
+      const wMm = spineWidthCm * 10;
+      if (pv.startsWith("A4")) {
+        if (Math.abs(spineWidthCm - 4.0) < 0.05) return spines.length === 5 ? 5 : 4;
+        return Math.max(1, Math.floor((204 + 0.5) / (wMm + 0.5)));
+      }
+      const usableMm = pv.startsWith("B4") ? 237 : 277;
+      return Math.max(1, Math.floor((usableMm + 0.5) / (wMm + 0.5)));
+    }
+
     function renderSheets() {
       const wrapper = el("sheetWrapper");
       wrapper.innerHTML = "";
+      document.documentElement.style.setProperty("--spine-w", `${spineWidthCm * 10}mm`);
       document.documentElement.style.setProperty("--spine-h", `${spineHeightCm * 10}mm`);
       document.documentElement.style.setProperty("--tag-size", `${tagSize}pt`);
       document.documentElement.style.setProperty("--top-bar-h", `${topBarHeight}mm`);
       document.documentElement.style.setProperty("--bottom-bar-h", `${bottomBarHeight}mm`);
+      perPage = calcPerPage();
       const pv = el("paperSize").value;
       const paperName = pv.startsWith("A4") ? "A4" : pv.startsWith("B4") ? "B4" : "A3";
       const specLabel = paperName === "A4" ? "A4 極限" : binderType === "4hole" ? "4 孔" : "3 孔";
-      el("sizeBadge").textContent = `單條：4.0 × ${spineHeightCm.toFixed(1)} cm（${specLabel}）`;
+      el("sizeBadge").textContent = `單條：${spineWidthCm.toFixed(1)} × ${spineHeightCm.toFixed(1)} cm（${specLabel}）`;
 
       const totalPages = Math.ceil(spines.length / perPage);
       el("pageSummary").textContent = `共 ${spines.length} 冊（${paperName} 共 ${totalPages} 頁）`;
@@ -1555,7 +1636,7 @@
 
               const spineRect = spineEl.getBoundingClientRect();
               const wrapRect = imgWrap.getBoundingClientRect();
-              const pxToMm = 40 / spineRect.width;
+              const pxToMm = (spineWidthCm * 10) / spineRect.width;
               const startX = ev.clientX;
               const startY = ev.clientY;
               const origLeftMm = (wrapRect.left - spineRect.left) * pxToMm;
@@ -1782,6 +1863,14 @@
     el("showTopBar").addEventListener("change", (e) => {
       showTopBar = e.target.checked;
       renderSheets();
+    });
+
+    el("spineWidthCm").addEventListener("input", (e) => {
+      const val = parseFloat(e.target.value);
+      if (!isNaN(val) && val >= 2.0 && val <= 8.0) {
+        spineWidthCm = val;
+        renderSheets();
+      }
     });
 
     el("spineHeightCm").addEventListener("input", (e) => {
@@ -2058,6 +2147,12 @@
     el("paperSize").addEventListener("change", (e) => {
       const v = e.target.value;
       applyPaperPreset(v.startsWith("A4") ? "A4" : v.startsWith("B4") ? "B4" : "A3");
+    });
+
+    el("toggleSidebarBtn").addEventListener("click", () => {
+      const sb = document.querySelector(".sidebar");
+      const collapsed = sb.classList.toggle("collapsed");
+      el("toggleSidebarBtn").textContent = collapsed ? "▶ 展開編輯欄" : "◀ 收合編輯欄";
     });
 
     el("zoomSlider").addEventListener("input", (e) => {
