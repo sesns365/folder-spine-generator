@@ -107,19 +107,44 @@
       margin: 0;
     }
 
-    .notice {
+    details.notice {
       background: #ecfdf5;
       border: 1px solid #a7f3d0;
       color: #065f46;
       border-radius: 8px;
-      padding: 10px 12px;
+      padding: 8px 11px;
       font-size: 12.5px;
       line-height: 1.5;
     }
 
-    .notice strong {
-      display: block;
-      margin-bottom: 2px;
+    details.notice > summary {
+      cursor: pointer;
+      font-weight: 700;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+
+    details.notice > summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.notice > summary::after {
+      content: "▸";
+      font-size: 12px;
+      transition: transform 0.15s;
+    }
+
+    details.notice[open] > summary::after {
+      transform: rotate(90deg);
+    }
+
+    details.notice .notice-body {
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px solid #a7f3d0;
     }
 
     .section {
@@ -777,10 +802,12 @@
       <p>預設 4 孔活頁資料夾（4.0 × 31.1 cm）｜可切換 3 孔（30.5 cm）</p>
     </div>
 
-    <div class="notice" id="printNotice">
-      <strong id="noticeTitle">B4 完整尺寸列印｜4 孔活頁資料夾（4.0 × 31.1 cm）</strong>
-      預設為 <b>4 孔活頁資料夾（31.1 cm）＋ B4 直式（每頁 5 條）</b>，亦可一鍵切換 <b>3 孔資料夾（30.5 cm）</b>；空白書背可直接點選打字或留白供手寫（列印時自動隱藏灰色提示字），縮放請選「<b>實際大小 / 100%</b>」。
-    </div>
+    <details class="notice" id="printNotice">
+      <summary id="noticeTitle">💡 列印與操作提醒｜B4（4.0 × 31.1 cm）</summary>
+      <div class="notice-body">
+        預設為 <b>4 孔活頁資料夾（31.1 cm）＋ B4 直式（每頁 5 條）</b>，亦可一鍵切換 <b>3 孔資料夾（30.5 cm）</b>；空白書背可直接點選打字或留白供手寫（列印時自動隱藏灰色提示字），縮放請選「<b>實際大小 / 100%</b>」並勾選「<b>背景圖形</b>」。
+      </div>
+    </details>
 
     <details class="acc-section" open>
       <summary>活頁規格與紙張尺寸（預設 4 孔）</summary>
@@ -2106,8 +2133,8 @@
       const paperName = pv.startsWith("A4") ? "A4" : pv.startsWith("B4") ? "B4" : "A3";
       el("noticeTitle").textContent =
         paperName === "A4"
-          ? `A4 極限尺寸列印（4.0 × 29.0 cm）`
-          : `${paperName} 完整尺寸列印｜${label}（4.0 × ${h} cm）`;
+          ? `💡 列印與操作提醒｜A4 極限（${spineWidthCm.toFixed(1)} × 29.0 cm）`
+          : `💡 列印與操作提醒｜${paperName} ${label}（${spineWidthCm.toFixed(1)} × ${h} cm）`;
     }
 
     function applyBinderType(type) {
