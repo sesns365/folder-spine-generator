@@ -31,7 +31,8 @@
       background: var(--ui-bg);
       color: var(--ui-text);
       display: flex;
-      min-height: 100vh;
+      height: 100vh;
+      overflow: hidden;
     }
 
     /* Sidebar Controls */
@@ -57,9 +58,17 @@
     }
 
     details.acc-section {
-      border-top: 1px solid var(--ui-border);
-      padding-top: 9px;
+      border: 1px solid var(--ui-border);
+      border-left: 4px solid var(--sec-color, #94a3b8);
+      border-radius: 8px;
+      background: var(--sec-bg, #ffffff);
+      padding: 8px 11px;
     }
+
+    details.acc-section.sec-blue   { --sec-color: #3b82f6; --sec-bg: #f8fbff; }
+    details.acc-section.sec-purple { --sec-color: #8b5cf6; --sec-bg: #faf8ff; }
+    details.acc-section.sec-amber  { --sec-color: #f59e0b; --sec-bg: #fffdf5; }
+    details.acc-section.sec-green  { --sec-color: #10b981; --sec-bg: #f6fdf9; }
 
     details.acc-section > summary {
       list-style: none;
@@ -70,8 +79,15 @@
       font-size: 12.5px;
       font-weight: 700;
       color: var(--ui-text);
-      padding: 3px 0;
+      padding: 2px 0;
       user-select: none;
+      outline: none;
+    }
+
+    details.acc-section > summary:focus-visible {
+      outline: 2px solid var(--sec-color, var(--ui-accent));
+      outline-offset: 3px;
+      border-radius: 4px;
     }
 
     details.acc-section > summary::-webkit-details-marker {
@@ -809,8 +825,8 @@
       </div>
     </details>
 
-    <details class="acc-section" open>
-      <summary>活頁規格與紙張尺寸（預設 4 孔）</summary>
+    <details class="acc-section sec-blue" open>
+      <summary>📐 活頁規格與紙張尺寸（預設 4 孔）</summary>
       <div class="acc-body">
         <div class="btn-row" style="gap:6px;">
           <button type="button" id="binder4Btn" class="primary" style="flex:1;padding:8px 6px;font-size:12px;">4 孔資料夾 (31.1cm)</button>
@@ -843,8 +859,8 @@
       </div>
     </details>
 
-    <details class="acc-section">
-      <summary>書背寬度・高度・版面細節</summary>
+    <details class="acc-section sec-purple">
+      <summary>🎨 書背寬度・高度・版面細節</summary>
       <div class="acc-body">
         <div class="row">
           <label>
@@ -916,8 +932,8 @@
       </div>
     </details>
 
-    <details class="acc-section" open>
-      <summary>自訂圖片 / LOGO（多張・可拖曳）</summary>
+    <details class="acc-section sec-amber" open>
+      <summary>🖼️ 自訂圖片 / LOGO（多張・可拖曳）</summary>
       <div class="acc-body">
         <div class="img-upload-box">
           <input type="file" id="customImgInput" accept="image/*" multiple />
@@ -1005,8 +1021,8 @@
       </div>
     </details>
 
-    <details class="acc-section" open>
-      <summary>選擇與編輯書背內容</summary>
+    <details class="acc-section sec-green" open>
+      <summary>✏️ 選擇與編輯書背內容</summary>
       <div class="acc-body">
         <div class="section-title" id="tabsTitle">選擇要微調的書背（共 5 冊）</div>
         <div class="slot-tabs" id="slotTabs"></div>
@@ -1089,7 +1105,7 @@
       </div>
       <div class="save-status">
         <span id="saveStatusText" style="flex:1;line-height:1.4;">✓ 已自動暫存於本機（關閉網頁不遺失）</span>
-        <button type="button" id="resetAllStorageBtn" style="padding:4px 9px;font-size:11.5px;flex-shrink:0;white-space:nowrap;">重設全部</button>
+        <button type="button" id="resetAllStorageBtn" title="清除本機暫存並恢復為初始空白預設值" style="padding:4px 9px;font-size:11.5px;flex-shrink:0;white-space:nowrap;">恢復預設</button>
       </div>
       <div class="app-credit">由特工365製作</div>
     </div>
@@ -1371,7 +1387,6 @@
       if (data.zoom) {
         el("zoomSlider").value = data.zoom;
         el("zoomLabel").textContent = data.zoom + "%";
-        el("sheetWrapper").style.transform = `scale(${data.zoom / 100})`;
       }
       updateBinderUI();
     }
@@ -1741,6 +1756,16 @@
 
         wrapper.appendChild(sheet);
       }
+      updatePreviewScale();
+    }
+
+    function updatePreviewScale() {
+      const wrapper = el("sheetWrapper");
+      const scale = (Number(el("zoomSlider").value) || 58) / 100;
+      wrapper.style.transform = `scale(${scale})`;
+      // Collapse unused layout height created by CSS transform scaling
+      const rawH = wrapper.scrollHeight;
+      wrapper.style.marginBottom = rawH > 0 ? `${-Math.round(rawH * (1 - scale))}px` : "0px";
     }
 
     el("presetMode").addEventListener("change", (e) => {
@@ -2064,19 +2089,19 @@
       const btn = el("resetAllStorageBtn");
       if (btn.dataset.confirming !== "1") {
         btn.dataset.confirming = "1";
-        btn.textContent = "確定重設？";
+        btn.textContent = "確定恢復？";
         btn.className = "danger";
         clearTimeout(resetConfirmTimer);
         resetConfirmTimer = setTimeout(() => {
           btn.dataset.confirming = "";
-          btn.textContent = "重設全部";
+          btn.textContent = "恢復預設";
           btn.className = "";
         }, 3500);
         return;
       }
       clearTimeout(resetConfirmTimer);
       btn.dataset.confirming = "";
-      btn.textContent = "重設全部";
+      btn.textContent = "恢復預設";
       btn.className = "";
       localStorage.removeItem(STORAGE_KEY);
       try {
@@ -2185,7 +2210,7 @@
     el("zoomSlider").addEventListener("input", (e) => {
       const z = e.target.value;
       el("zoomLabel").textContent = z + "%";
-      el("sheetWrapper").style.transform = `scale(${z / 100})`;
+      updatePreviewScale();
     });
 
     // Auto-save whenever state changes via inputs
@@ -2199,7 +2224,6 @@
     el("sheetWrapper").addEventListener("input", saveState);
 
     // Init
-    el("sheetWrapper").style.transform = "scale(0.58)";
     (async () => {
       await loadState();
       renderTabs();
